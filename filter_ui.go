@@ -51,6 +51,10 @@ func (v *fileListView) applyFilterAndSort(prevRowCount int) {
 	v.refreshHeaderLabels()
 	v.renderActiveView()
 	v.reportSelection()
+	if v.centerCursorOnLoad {
+		v.centerCursorOnLoad = false
+		v.centerCursor()
+	}
 }
 
 // ensureCursorVisible clears the cursor if it just fell out of v.entries

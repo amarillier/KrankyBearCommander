@@ -21,3 +21,8 @@ func detachAttr() *syscall.SysProcAttr {
 func showPropertiesWindows(string) error {
 	return errors.New("not supported on this platform")
 }
+
+// shellExecuteOpen is Windows-only (see launch_windows.go); never called elsewhere.
+func shellExecuteOpen(path, dir string) error {
+	return errors.New("launch: shellExecuteOpen is Windows-only")
+}

@@ -2,6 +2,40 @@ Future ideas:
 Later phase someday maybe if practical - low priority now
 - drag from commander OUT to other apps on Linux (XDND) - shipped for macOS and Windows in 0.5.0 (see below); attempted for Linux/X11 too (2026-07-26) and paused as a known limitation rather than shipped: detection, target-window walking, and serving the actual file data all confirmed working against a real GTK/Nautilus target, but the target never sent XdndStatus back, so the handshake never completes and no file ever actually drops. Diagnosing further needs raw X11 protocol tracing (xtrace/Wireshark) to see what the target really sends - not pursued since Linux is the least-used of the three platforms here. Revisit if worth the time later (code is in internal/dragout, gated off via Supported() returning false)
 
+Version 1.6.1 - December 03, 2026
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✨ NEW Going up a level (the ".." row — double-click or Enter — or the ".."
+   button in the pane toolbar) now lands on the directory you just came
+   from: it becomes the cursor row in the parent's listing and is scrolled
+   to the middle of the pane in both Full and Brief views, so after
+   drilling down several levels you can see right where you were instead
+   of starting back at the top with nothing selected. (A locked tab that
+   refuses to navigate up is unchanged.)
+✨ NEW Windows software-OpenGL fallback now picks its rasterizer
+   automatically: Mesa's fast llvmpipe by default, and the slower but safe
+   softpipe on VMs with a conservative virtual CPU (no SSE4.1, e.g. Proxmox
+   kvm64/qemu64) where llvmpipe can hang after the first frame. Override
+   with -mesa-gl-compat (force softpipe) or -mesa-gl-performance (force
+   llvmpipe), or by renaming mesa-fallback\.force-mesa-compat.sample /
+   .force-mesa-performance.sample to drop the .sample suffix.
+✨ NEW Help > About (Windows) shows which OpenGL path is in use — hardware,
+   or the Mesa3D software fallback with its rasterizer and Mesa version —
+   plus a credit/licence pointer to mesa-fallback\MESA-NOTICE.txt. The
+   Mesa licence and notice files now ship with the Windows package.
+🐛 FIX Selecting a file with a long name no longer makes the whole pane
+   (and the split between panes) widen, then shrink again as you select
+   shorter names. The status line under each pane was sizing itself to the
+   full selected filename; it now ellipsis-truncates like the file rows do,
+   so panes keep their size when you click a file.
+🐛 FIX (Windows) Double-clicking / Open on an installer or other program that
+   requires administrator rights (e.g. a setup.exe) did nothing, silently.
+   Programs are now launched through the Windows shell, so you get the
+   normal UAC prompt and the program starts.
+🔧 CHANGE Bundled Mesa3D updated from 26.1.6 to 26.2.4; built with Go 1.27.2
+   and refreshed dependencies. The version now comes from a single VERSION
+   file.
+
+
 Version 1.6.0 - September 05, 2026
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ✨ NEW Named, savable Panel Color themes (F9/View → Panel Colors) — a Theme

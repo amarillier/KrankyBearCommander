@@ -31,13 +31,18 @@ REPO="pal1000/mesa-dist-win"
 ASSET_KIND="release-mingw"
 NEEDED_FILES=("opengl32.dll" "libgallium_wgl.dll")
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"   # moves to the project root and loads app.env, VERSION, hosts.env
+SCRIPT_DIR="$ROOT"   # (older name for the project root, kept so the rest of this script is unchanged)
 ASSETS_DIR="$SCRIPT_DIR/assets/mesa-win"
 VERSION_FILE="$ASSETS_DIR/MESA_VERSION"
 STAGE_ROOT="$SCRIPT_DIR/mesa-staging"
-FORCE_MARKER_SAMPLE="$ASSETS_DIR/.force-mesa-fallback.sample"
+FORCE_MARKER_SAMPLES=(
+  "$ASSETS_DIR/.force-mesa-fallback.sample"
+  "$ASSETS_DIR/.force-mesa-compat.sample"
+  "$ASSETS_DIR/.force-mesa-performance.sample"
+)
 
-VERSION=""
+VERSION=""   # the Mesa version to fetch (shadows the app VERSION from lib.sh on purpose)
 CHECK_ONLY=0
 DO_INSTALL=0
 FORCE=0
@@ -89,7 +94,18 @@ build_zip() {
   for f in "${NEEDED_FILES[@]}"; do
     cp "$ASSETS_DIR/$f" "$zip_stage/mesa-fallback/$f"
   done
-  [ -f "$FORCE_MARKER_SAMPLE" ] && cp "$FORCE_MARKER_SAMPLE" "$zip_stage/mesa-fallback/"
+  for sample in "${FORCE_MARKER_SAMPLES[@]}"; do
+    [ -f "$sample" ] && cp "$sample" "$zip_stage/mesa-fallback/"
+  done
+  # MESA_VERSION travels too: it is not moved into the app directory at run time (only the two DLLs are), so it stays put
+  # for the About window to read.
+  [ -f "$VERSION_FILE" ] && cp "$VERSION_FILE" "$zip_stage/mesa-fallback/"
+  # Attribution travels with the DLLs: the notice, Mesa's licence statement, and every licence text Mesa uses
+  # (build/tools/fetch_mesa_licenses.sh writes them; they are tracked in git, the DLLs are not).
+  for f in MESA-NOTICE.txt MESA-LICENSE.rst; do
+    [ -f "$ASSETS_DIR/$f" ] && cp "$ASSETS_DIR/$f" "$zip_stage/mesa-fallback/"
+  done
+  [ -d "$ASSETS_DIR/licenses" ] && cp -R "$ASSETS_DIR/licenses" "$zip_stage/mesa-fallback/licenses"
 
   mkdir -p "$(dirname "$ZIP_OUTPUT")"
   rm -f "$ZIP_OUTPUT"
@@ -203,6 +219,11 @@ for f in "${NEEDED_FILES[@]}"; do
   cp "$STAGE_DIR/$f" "$ASSETS_DIR/$f"
 done
 printf '%s' "$VERSION" > "$VERSION_FILE"
+
+# Refresh the licence texts and notice for this version (they ship beside the DLLs).
+if [ -x "$SCRIPT_DIR/build/tools/fetch_mesa_licenses.sh" ]; then
+  "$SCRIPT_DIR/build/tools/fetch_mesa_licenses.sh" "$VERSION" || echo "WARNING: could not fetch the Mesa licence texts: run build/tools/fetch_mesa_licenses.sh before shipping" >&2
+fi
 
 echo ""
 echo "Installed $VERSION into $ASSETS_DIR"

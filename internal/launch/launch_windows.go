@@ -36,3 +36,21 @@ func showPropertiesWindows(path string) error {
 	}
 	return windows.ShellExecute(0, verb, file, nil, nil, windows.SW_SHOWNORMAL)
 }
+
+// shellExecuteOpen launches path via the Win32 shell ("open" verb) with its own folder as the working directory. Unlike
+// CreateProcess (what os/exec uses), ShellExecute honors the executable's manifest, so installers/tools that require
+// administrator rights get the normal UAC prompt instead of failing with ERROR_ELEVATION_REQUIRED (740) — which is what
+// made setup.exe silently do nothing when double-clicked.
+func shellExecuteOpen(path, dir string) error {
+	file, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return err
+	}
+	var cwd *uint16
+	if dir != "" {
+		if cwd, err = windows.UTF16PtrFromString(dir); err != nil {
+			return err
+		}
+	}
+	return windows.ShellExecute(0, nil, file, nil, cwd, windows.SW_SHOWNORMAL)
+}

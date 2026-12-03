@@ -33,7 +33,6 @@ assets/images/holidaybeareastereggs
 bin/*
 installers/*
 dist/
-build/
 vendor/*
 *.bat
 *.ps1
@@ -52,3 +51,13 @@ kbcommander
 !winres/*
 */.DS_Store
 
+# Build host details and retired scripts (see build/)
+/build/hosts.env
+/build/legacy/
+
+# Mesa3D fallback: helper scripts tracked; other build scripts, the DLLs and download scratch space are not.
+!/build/tools/
+/build/tools/*
+!/build/tools/get-mesa.sh
+!/build/tools/check_mesa_updates.sh
+!/build/tools/fetch_mesa_licenses.sh

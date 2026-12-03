@@ -80,6 +80,9 @@ func newPane(fs vfs.FileSystem, win fyne.Window, colors func() ColorScheme, show
 	p := &pane{fs: fs, win: win, colors: colors, showHidden: showHidden, showDriveBar: showDriveBar, briefColumns: briefColumns, isActivePane: isActivePane, onActivated: onActivated, onStatus: onStatus, onOtherKey: onOtherKey, onFavorites: onFavorites, onContextMenu: onContextMenu, onSearch: onSearch, onConnections: onConnections, onLauncher: onLauncher, onOpenArchivedMember: onOpenArchivedMember, onEject: onEject, onRefreshAll: onRefreshAll, onChromeChanged: onChromeChanged, onReconnect: onReconnect, onCompareSync: onCompareSync, onFindDuplicates: onFindDuplicates, onCopyToOtherPane: onCopyToOtherPane, isPinned: isPinned}
 
 	p.statusLabel = widget.NewLabel("")
+	// Ellipsis-truncate: an untruncated label's MinSize is its full text width, so a long selected filename would force the
+	// whole pane (and the split) wider until a shorter name is selected.
+	p.statusLabel.Truncation = fyne.TextTruncateEllipsis
 	p.autoRefresh = newAutoRefresher(func() {
 		if v := p.activeView(); v != nil {
 			v.Reload()

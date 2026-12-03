@@ -1,0 +1,110 @@
+identity:
+    name: KrankyBearCommander
+    id: com.github.amarillier.KrankyBearCommander
+    version: "1.6.1"
+    publisher: 'Allan Marillier, 2025-'
+    vendor: Allan Marillier
+    url: 'https://github.com/amarillier/KrankyBearCommander'
+    description: KrankyBear Commander - Cross-platform Fyne starter / template application
+    license: GPL v3
+    license_file: LICENSE
+    icons:
+        ico: assets/images/KrankyBearCommander.ico
+        icns: assets/images/KrankyBearCommander.icns
+        png: assets/images/KrankyBearCommander.png
+binaries:
+    - os: windows
+      arch: amd64
+      path: bin/KrankyBearCommander.exe
+    - os: darwin
+      arch: amd64
+      path: bin/krankybear-commander-macos-amd64
+    - os: darwin
+      arch: arm64
+      path: bin/krankybear-commander-macos-arm64
+    - os: linux
+      arch: amd64
+      path: bin/krankybear-commander-linux-amd64
+    - os: linux
+      arch: arm64
+      path: bin/krankybear-commander-linux-arm64
+payload:
+    - source: assets/LICENSE
+      dest: assets
+    - source: assets/License.txt
+      dest: assets
+    - source: assets/ReleaseNotes.txt
+      dest: assets
+    - source: assets/i18n
+      dest: assets/i18n
+      recursive: true
+    - source: assets/images
+      dest: assets/images
+      recursive: true
+    - source: assets/sounds
+      dest: assets/sounds
+      recursive: true
+    - source: assets/themes
+      dest: assets/themes
+      recursive: true
+    - source: assets/mesa-win/opengl32.dll
+      dest: mesa-fallback
+      os:
+        - windows
+    - source: assets/mesa-win/libgallium_wgl.dll
+      dest: mesa-fallback
+      os:
+        - windows
+    - source: assets/mesa-win/.force-mesa-fallback.sample
+      dest: mesa-fallback
+      os:
+        - windows
+    - source: assets/mesa-win/.force-mesa-compat.sample
+      dest: mesa-fallback
+      os:
+        - windows
+    - source: assets/mesa-win/.force-mesa-performance.sample
+      dest: mesa-fallback
+      os:
+        - windows
+    - source: assets/mesa-win/MESA_VERSION
+      dest: mesa-fallback
+      os:
+        - windows
+    - source: assets/mesa-win/MESA-NOTICE.txt
+      dest: mesa-fallback
+      os:
+        - windows
+    - source: assets/mesa-win/MESA-LICENSE.rst
+      dest: mesa-fallback
+      os:
+        - windows
+    - source: assets/mesa-win/licenses
+      dest: mesa-fallback/licenses
+      recursive: true
+      os:
+        - windows
+install:
+    windows: $PROGRAMFILES64\KrankyBearCommander
+    macos: /Applications/KrankyBearCommander.app
+    linux: /opt/KrankyBearCommander
+install_experience:
+    launch_after_install: true
+    desktop_shortcut: true
+    autostart_at_login: true
+windows:
+    upgrade_guid: '{F17C60E3-823D-4B0E-AF4A-598DCCC0FB1F}'
+    exe_name: KrankyBearCommander.exe
+    install_scope: ask
+macos:
+    bundle_executable: KrankyBearCommander
+targets:
+    - deb
+    - rpm
+    - macpkg
+    - winexe
+    - winmsi
+output:
+    dir: installers
+    filename_template: '{{.Identity.Name}}_{{.Identity.Version}}_{{.Arch}}'
+    clean_old_versions: true

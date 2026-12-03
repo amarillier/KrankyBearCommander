@@ -53,6 +53,10 @@ func Open(path string) error {
 // launch_windows.go) so it survives this process exiting and, on macOS,
 // doesn't get wrapped in a Terminal.app window the way `open` would.
 func spawnDetached(path string) error {
+	if runtime.GOOS == "windows" {
+		// ShellExecute, not CreateProcess: handles UAC elevation for installers (see shellExecuteOpen).
+		return shellExecuteOpen(path, filepath.Dir(path))
+	}
 	cmd := exec.Command(path)
 	cmd.Dir = filepath.Dir(path)
 	cmd.SysProcAttr = detachAttr()

@@ -200,6 +200,13 @@ Launcher, Multi-Rename Tool, Change Attributes, a built-in Command Line,
   moving `opengl32.dll` and `libgallium_wgl.dll` out of `mesa-fallback`
   and into the same folder as the `.exe` itself skips the one-time
   probe-and-relaunch delay on that machine's very first launch too.
+  The software renderer is Mesa's fast `llvmpipe` by default; on a VM with a
+  conservative virtual CPU (no SSE4.1, e.g. Proxmox kvm64/qemu64) it uses the
+  slower but safe `softpipe` automatically. If the app hangs after the first
+  frame, start it with `-mesa-gl-compat` (or rename
+  `mesa-fallback\.force-mesa-compat.sample` to `.force-mesa-compat`); to
+  force the fast one on such a host, `-mesa-gl-performance`. Help > About
+  shows which renderer is in use.
 
 ## Building & running
 

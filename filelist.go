@@ -71,6 +71,10 @@ type fileListView struct {
 	entries    []vfs.Entry // currently displayed rows: allEntries filtered by state.Filter, then sorted — excludes ".."
 	allEntries []vfs.Entry // last full read, with the hidden-files filter already applied — the superset entries is (re)built from on every filter keystroke, without a disk re-read (see applyFilterAndSort)
 	hasParent  bool
+	// centerCursorOnLoad is a one-shot request (set by NavigateUp) to scroll
+	// the cursor row to the middle of the pane once the next directory read
+	// lands — the read is async, so the row doesn't exist yet at set time.
+	centerCursorOnLoad bool
 
 	// filterBar/filterField: the incremental quick-filter bar (Ctrl+S, see
 	// filter_ui.go) — built in Build(), hidden until ShowFilterBar.
@@ -606,6 +610,25 @@ func (v *fileListView) ScrollToCursor() {
 	if v.table != nil {
 		v.table.ScrollTo(widget.TableCellID{Row: row, Col: colName})
 	}
+}
+
+// centerCursor scrolls the cursor row to the middle of the pane (as far as
+// the list's ends allow).
+func (v *fileListView) centerCursor() {
+	row, ok := v.rowIndexOf(v.state.Cursor)
+	if !ok {
+		return
+	}
+	if v.state.ViewMode == panelstate.ViewBrief || v.table == nil {
+		v.ScrollToCursor()
+		return
+	}
+	rowH := widget.NewCheck("", nil).MinSize().Height
+	y := float32(row)*(rowH+theme.Padding()) + rowH/2 - v.table.Size().Height/2
+	if y < 0 {
+		y = 0
+	}
+	v.table.ScrollToOffset(fyne.NewPos(0, y))
 }
 
 // currentBriefColumns is how many columns Brief view's grid is actually
@@ -1503,7 +1526,7 @@ func entryByName(entries []vfs.Entry, name string) (vfs.Entry, bool) {
 // is no real file at its presented path to hand the OS.
 func (v *fileListView) activate(entry vfs.Entry) {
 	if entry.Name == parentEntryName {
-		v.navigateTo(v.fs.Dir(v.state.Path))
+		v.NavigateUp()
 		return
 	}
 	if entry.IsDir {
@@ -1691,8 +1714,19 @@ func (v *fileListView) Home(defaultHome string) {
 // drive/volume toolbar's ".." button. Unlike JumpTo, this respects a
 // locked tab (navigateTo does), matching what double-clicking ".." itself
 // would do.
+//
+// The directory just left becomes the cursor row in the parent's listing,
+// scrolled to the middle of the pane, so a few levels deep you can see where
+// you came from.
 func (v *fileListView) NavigateUp() {
-	v.navigateTo(v.fs.Dir(v.state.Path))
+	from := v.state.Path
+	parent := v.fs.Dir(from)
+	child := strings.Trim(strings.TrimPrefix(strings.TrimRight(from, `/\`), strings.TrimRight(parent, `/\`)), `/\`)
+	v.navigateTo(parent)
+	if child != "" && v.state.Path == parent && parent != from {
+		v.state.Cursor = child
+		v.centerCursorOnLoad = true
+	}
 }
 
 // ── selection ────────────────────────────────────────────────────────────────

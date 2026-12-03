@@ -4,7 +4,19 @@
       "Bash(gofmt -l rename_ui.go)",
       "Bash(gofmt -l help.go)",
       "Read(//Users/ivan.marillier/Library/Preferences/fyne/com.github.amarillier.KrankyBearCommander/**)",
-      "Bash(python3 -m json.tool)"
+      "Bash(python3 -m json.tool)",
+      "Read(//Users/ivan.marillier/Allan/Source/go/isp-watcher/**)",
+      "Bash(grep -n \"systray\\\\.\\\\|SetSystemTrayIcon\\\\|SetSystemTrayMenu\\\\|func \\(u \\\\*UI\\) Setup\" ui.go)",
+      "Bash(go env *)",
+      "Bash(ls \"$\\(go env GOMODCACHE\\)/fyne.io/\")",
+      "Bash(grep -n 'func SetTooltip\\\\|func.*[Tt]ooltip' __CMDSUB_OUTPUT__/fyne.io/systray@v1.12.1/systray_darwin.go)",
+      "Bash(grep -n 'func SetTooltip\\\\|func.*[Tt]ooltip' __CMDSUB_OUTPUT__/fyne.io/systray@v1.12.3-0.20260810170012-af4e8e793ec4/systray_darwin.go)",
+      "Bash(sed -n 105,135p __CMDSUB_OUTPUT__/fyne.io/systray@v1.12.1/systray_darwin.go)",
+      "Bash(sed -n 158,185p __CMDSUB_OUTPUT__/fyne.io/systray@v1.12.3-0.20260810170012-af4e8e793ec4/systray_darwin.go)",
+      "Bash(bash -n package.sh)"
+    ],
+    "additionalDirectories": [
+      "/Users/ivan.marillier/Allan/Source/go/isp-watcher"
     ]
   }
 }
